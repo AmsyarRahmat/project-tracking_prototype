@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project NAVIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <button id="back-button" class="global-button" title="Go Back">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.8284 12.0007L16.7782 16.9504L15.364 18.3646L9 12.0007L15.364 5.63672L16.7782 7.05093L11.8284 12.0007Z"></path></svg>
+    </button>
+    <button id="lobby-button" class="global-button" title="Go to Lobby">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13H5V11H3V13ZM3 17H5V15H3V17ZM3 9H5V7H3V9ZM7 13H17V11H7V13ZM3 21H5V19H3V21ZM7 17H17V15H7V17ZM19 21H21V19H19V21ZM19 17H21V15H19V17ZM19 13H21V11H19V13ZM19 9H21V7H19V9ZM19 5H21V3H19V5ZM12 5.5L7 9H17L12 5.5Z"></path></svg>
+    </button>
+
+    <div id="progress-header-line"></div>
+
+    <div id="view-container">
+        <!-- View 1: Lobby -->
+        <div id="lobby" class="view">
+            <div class="view-header">
+                <div>
+                    <h1>Lobby</h1>
+                    <p>Select a project or create a new one.</p>
+                </div>
+                <button id="add-project-manual-btn" class="manual-add-btn" title="Add New Project">+</button>
+            </div>
+            <div id="project-list" class="card-container">
+                <!-- Project cards will be added by JS -->
+            </div>
+        </div>
+
+        <!-- View 2: Project Workspace -->
+        <div id="workspace" class="view">
+            <div class="workspace-grid">
+                <div class="workspace-main">
+                    <div class="view-header">
+                        <h1 id="workspace-title">Project</h1>
+                        <button id="add-task-manual-btn" class="manual-add-btn" title="Add New Task">+</button>
+                    </div>
+                    <div id="task-list" class="card-container">
+                        <!-- Task cards will be added by JS -->
+                    </div>
+                </div>
+                <div class="workspace-sidebar">
+                    <div class="chart-container">
+                        <div class="chart-toggle">
+                            <button class="chart-toggle-btn active" data-chart="status">Status</button>
+                            <button class="chart-toggle-btn" data-chart="priority">Priority</button>
+                            <button class="chart-toggle-btn" data-chart="completion">Timeline</button>
+                        </div>
+                        <canvas id="task-status-chart"></canvas>
+                        <canvas id="task-priority-chart" style="display: none;"></canvas>
+                        <canvas id="task-completion-chart" style="display: none;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View 3: Omni-Log -->
+        <div id="omni-log" class="view">
+            <div class="view-header">
+                <h1>Omni-Log</h1>
+                <p>A record of all commands issued.</p>
+            </div>
+            <div id="log-content"></div>
+        </div>
+    </div>
+
+    <!-- The Navis Command Bar -->
+    <div id="navis-bar-container">
+        <div id="command-suggestions"></div>
+        <div id="sequential-counter"></div>
+        <div id="navis-input-wrapper">
+            <input type="text" id="navis-input" placeholder="> Enter a command..." autocomplete="off">
+            <div id="ghost-text"></div>
+        </div>
+    </div>
+
+    <!-- The "Go?" Portal -->
+    <div id="go-portal">
+        <span>Action complete.</span> <a href="#" id="go-link">Go?</a>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

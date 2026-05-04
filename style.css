@@ -1,0 +1,467 @@
+:root {
+    --bg-primary: #eef2f9; /* Slightly darker */
+    --bg-secondary: #ffffff;
+    --border-color: #dce4f0; /* Slightly darker */
+    --text-primary: #1a202c;
+    --text-secondary: #5a687f; /* Slightly darker */
+    --accent-primary: #4A90E2;
+    --shadow-color: rgba(0, 0, 0, 0.05);
+    --swipe-duration: 0.6s;
+    --swipe-bezier: cubic-bezier(0.19, 1, 0.22, 1);
+    --font-main: 'Inter', sans-serif;
+    --font-display: 'Orbitron', sans-serif;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+/* --- BASE SETUP --- */
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    overflow: hidden;
+}
+
+/* --- GLOBAL UI BUTTONS --- */
+.global-button {
+    position: fixed;
+    top: 24px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+.global-button:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+.global-button svg {
+    width: 24px;
+    height: 24px;
+}
+#back-button {
+    left: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: scale(0.9);
+}
+#back-button.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+}
+#lobby-button {
+    left: 88px;
+}
+
+
+/* --- VIEW CONTAINER & PHYSICS --- */
+#view-container {
+    display: flex;
+    width: 300vw; /* Lobby, Workspace, Omni-Log */
+    height: 100%;
+    position: relative;
+    transform: translateX(0);
+    transition: transform var(--swipe-duration) var(--swipe-bezier);
+}
+
+.view {
+    width: 100vw;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 80px 40px 40px 40px; /* More padding */
+}
+
+/* --- WORKSPACE SPECIFIC LAYOUT --- */
+#workspace {
+    padding: 0; /* Remove padding to allow grid to control it */
+}
+
+.workspace-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px; /* Main content and sidebar */
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+.workspace-main {
+    grid-column: 1;
+    padding: 80px 40px 40px 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.workspace-sidebar {
+    grid-column: 2;
+    background-color: #e9eef5; /* Slightly different background for sidebar */
+    border-left: 1px solid var(--border-color);
+    padding: 80px 20px 40px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.view-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 2rem 2.5rem;
+}
+
+/* --- HEADERS & PROGRESS BAR --- */
+.view-header {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem; /* More space below header */
+    flex-shrink: 0;
+}
+.view-header h1 {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    font-size: 2.5rem;
+    margin: 0;
+}
+.view-header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-top: 5px;
+}
+
+#progress-header-line {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--accent-primary);
+    transition: width 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* --- NAVIS BAR --- */
+#navis-bar-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 100;
+    width: 100%;
+    padding: 20px;
+    background: linear-gradient(to top, rgba(244, 247, 252, 1), rgba(244, 247, 252, 0));
+}
+
+#command-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 5px 10px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    min-height: 25px;
+    align-items: center;
+}
+
+.suggestion {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: 4px 10px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.suggestion:hover {
+    background-color: var(--accent-primary);
+    color: white;
+    border-color: var(--accent-primary);
+}
+
+#navis-input-wrapper {
+    position: relative;
+    width: 60%;
+    max-width: 700px;
+}
+
+#navis-input, #ghost-text {
+    width: 100%;
+    padding: 15px 25px;
+    font-size: 1.1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    outline: none;
+    text-align: left;
+    box-sizing: border-box;
+    font-family: var(--font-main);
+}
+
+#navis-input {
+    color: var(--text-primary);
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--shadow-color);
+}
+
+#ghost-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--text-secondary);
+    z-index: 1;
+    pointer-events: none;
+    padding-left: 25px; /* Match input padding */
+}
+
+#navis-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+}
+
+/* --- CARDS (PROJECTS & TASKS) --- */
+#project-list, #task-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+.card {
+    position: relative;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 150px;
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+@keyframes slideInUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.card.done {
+    background: #F9FAFB; /* Slightly different bg for done */
+}
+.card.done .card-title {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-primary);
+    box-shadow: 0 10px 20px var(--shadow-color);
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-not-started {
+    background-color: #E2E8F0;
+    color: #4A5568;
+}
+.status-in-progress {
+    background-color: #BEE3F8;
+    color: #2B6CB0;
+}
+.status-completed {
+    background-color: #C6F6D5;
+    color: #2F855A;
+}
+
+/* --- CHARTS --- */
+.chart-container {
+    width: 100%;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-toggle {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+    background-color: #dbe4f0;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.chart-toggle-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+}
+
+.chart-toggle-btn.active {
+    background-color: var(--bg-secondary);
+    color: var(--accent-primary);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.chart-container canvas {
+    max-height: 350px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+/* --- TASK MODAL --- */
+#task-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#task-modal-overlay:not(.hidden) {
+    opacity: 1;
+}
+
+#task-modal {
+    background: var(--bg-secondary);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 450px;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+}
+
+#task-modal-overlay:not(.hidden) #task-modal {
+    transform: scale(1);
+}
+
+#task-modal-title {
+    margin-top: 0;
+    font-family: var(--font-display);
+    color: var(--text-primary);
+}
+
+.modal-content {
+    margin: 1.5rem 0;
+}
+
+.modal-content label {
+    display: block;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.modal-content select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: var(--font-main);
+    background-color: var(--bg-primary);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.modal-actions button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#task-modal-save {
+    background-color: var(--accent-primary);
+    color: white;
+}
+#task-modal-save:hover {
+    opacity: 0.9;
+}
+
+#task-modal-cancel {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+#task-modal-cancel:hover {
+    background-color: var(--bg-primary);
+    border-color: var(--text-secondary);
+}
+
+.hidden {
+    display: none;
+}
